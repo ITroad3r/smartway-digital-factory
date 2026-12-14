@@ -1,12 +1,15 @@
 import { Link } from "react-router-dom";
-import { Linkedin, Mail, MapPin, Facebook, Instagram, Youtube, Twitter, Music2 } from "lucide-react";
+import { Linkedin, Mail, MapPin, Phone, Facebook, Instagram, Youtube, Twitter, Music2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { normalizePhone } from "@/lib/phone";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 export default function Footer() {
   const { t, pick } = useI18n();
   const { settings } = useSiteSettings();
   const year = new Date().getFullYear();
+  const contactPhone = settings?.contact_phone?.trim();
+  const contactPhoneHref = contactPhone ? `tel:${normalizePhone(contactPhone)}` : "";
 
   const services = [
     { to: "/services/digital-transformation", label: "Digital Transformation" },
@@ -35,6 +38,12 @@ export default function Footer() {
               <li className="flex items-start gap-2">
                 <Mail className="h-4 w-4 mt-0.5 text-accent" />
                 <a href={`mailto:${settings.contact_email}`} className="link-underline">{settings.contact_email}</a>
+              </li>
+            )}
+            {contactPhone && (
+              <li className="flex items-start gap-2">
+                <Phone className="h-4 w-4 mt-0.5 text-accent" />
+                <a href={contactPhoneHref} className="link-underline" aria-label={t("contact.alt.phone")}>{contactPhone}</a>
               </li>
             )}
             <li className="flex items-start gap-2">

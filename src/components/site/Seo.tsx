@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+const DEFAULT_OG_IMAGE = "https://smartways.ma/images/social-preview.jpg";
+
 interface Props {
   title: string;
   description?: string;
@@ -91,12 +93,12 @@ export default function Seo({
     setMeta('meta[property="og:url"]', "property", "og:url", canonicalHref);
     setMeta('meta[property="og:site_name"]', "property", "og:site_name", siteName);
     setMeta('meta[property="og:locale"]', "property", "og:locale", document.documentElement.lang === "fr" ? "fr_FR" : "en_US");
-    if (ogImage) {
-      setMeta('meta[property="og:image"]', "property", "og:image", ogImage);
-      setMeta('meta[property="og:image:width"]', "property", "og:image:width", "1200");
-      setMeta('meta[property="og:image:height"]', "property", "og:image:height", "630");
-      setMeta('meta[property="og:image:alt"]', "property", "og:image:alt", ogTitle || title);
-    }
+    const socialImage = ogImage || DEFAULT_OG_IMAGE;
+    setMeta('meta[property="og:image"]', "property", "og:image", socialImage);
+    setMeta('meta[property="og:image:secure_url"]', "property", "og:image:secure_url", socialImage);
+    setMeta('meta[property="og:image:width"]', "property", "og:image:width", "1200");
+    setMeta('meta[property="og:image:height"]', "property", "og:image:height", "630");
+    setMeta('meta[property="og:image:alt"]', "property", "og:image:alt", ogTitle || title);
 
     // Twitter
     setMeta('meta[name="twitter:card"]', "name", "twitter:card", twitterCard);
@@ -104,7 +106,8 @@ export default function Seo({
     if (ogDescription || description) {
       setMeta('meta[name="twitter:description"]', "name", "twitter:description", ogDescription || description!);
     }
-    if (ogImage) setMeta('meta[name="twitter:image"]', "name", "twitter:image", ogImage);
+    setMeta('meta[name="twitter:image"]', "name", "twitter:image", socialImage);
+    setMeta('meta[name="twitter:image:alt"]', "name", "twitter:image:alt", ogTitle || title);
     if (twitterHandle) setMeta('meta[name="twitter:site"]', "name", "twitter:site", twitterHandle);
 
     // Structured data (JSON-LD) — remove any previous dynamic blocks first

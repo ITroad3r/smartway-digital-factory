@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Minus, RotateCcw, ChevronLeft, Send, Check, Briefcase, Headset, ChevronRight } from "lucide-react";
-import wayaAsset from "@/assets/waya-avatar.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 
-const WAYA_AVATAR = wayaAsset.url;
+const WAYA_AVATAR = "/images/waya-avatar.png";
 
 type Lang = "fr" | "en";
 

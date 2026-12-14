@@ -12,7 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 
 const SITE = "https://smartways.ma";
-const DIST = resolve("dist");
+const DIST = resolve(process.env.SMARTWAYS_DIST || "dist");
 const INDEX = resolve(DIST, "index.html");
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
@@ -56,7 +56,7 @@ function buildHead(post: any, lang: "en" | "fr") {
 
   const cover =
     (lang === "fr" ? post.cover_image_fr : post.cover_image) || post.cover_image || "";
-  const image = toAbs(post.og_image || cover || `${SITE}/logo-smartway.png`);
+  const image = toAbs(post.og_image || cover || `${SITE}/images/social-preview.jpg`);
   const canonical = post.canonical_url || `${SITE}/blog/${lang}/${activeSlug}`;
 
   const jsonld = {
@@ -120,7 +120,7 @@ function injectHead(indexHtml: string, headBlock: string, lang: "en" | "fr") {
 
 (async () => {
   if (!existsSync(INDEX)) {
-    console.warn("[prerender-blog] dist/index.html missing — skip.");
+    console.warn(`[prerender-blog] ${INDEX} missing — skip.`);
     return;
   }
   if (!SUPABASE_URL || !SUPABASE_KEY) {

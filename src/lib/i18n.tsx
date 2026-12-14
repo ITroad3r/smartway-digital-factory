@@ -105,6 +105,7 @@ const dict: Dict = {
   "contact.form.success": { en: "Thank you! A member of the Smartway team will be in touch within one business day.", fr: "Merci ! Un membre de l'équipe Smartway vous contactera sous un jour ouvré." },
   "contact.form.privacy": { en: "Your information is safe with us and will never be shared.", fr: "Vos informations sont en sécurité et ne seront jamais partagées." },
   "contact.alt.email": { en: "General inquiries", fr: "Demandes générales" },
+  "contact.alt.phone": { en: "Phone", fr: "Téléphone" },
   "contact.alt.linkedin": { en: "Follow for updates", fr: "Suivez-nous pour les actualités" },
 
   "footer.tagline": { en: "Your partner for digital transformation, cloud, and AI. Headquartered in Agadir, Morocco. A subsidiary of ITRoad Group.", fr: "Votre partenaire pour la transformation digitale, le cloud et l'IA. Basé à Agadir, Maroc. Filiale d'ITRoad Group." },

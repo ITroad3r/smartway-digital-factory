@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Mail, Linkedin, MapPin, Loader2 } from "lucide-react";
+import { Mail, Linkedin, MapPin, Phone, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { normalizePhone } from "@/lib/phone";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { toast } from "sonner";
 import Seo from "@/components/site/Seo";
@@ -10,6 +11,8 @@ import Seo from "@/components/site/Seo";
 export default function Contact() {
   const { t, pick } = useI18n();
   const { settings } = useSiteSettings();
+  const contactPhone = settings?.contact_phone?.trim();
+  const contactPhoneHref = contactPhone ? `tel:${normalizePhone(contactPhone)}` : "";
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ full_name: "", email: "", company: "", phone: "", service_interest: "", message: "" });
 
@@ -90,6 +93,15 @@ export default function Contact() {
                 <div>
                   <p className="eyebrow mb-1">{t("contact.alt.email")}</p>
                   <a href={`mailto:${settings.contact_email}`} className="link-underline text-sm">{settings.contact_email}</a>
+                </div>
+              </div>
+            )}
+            {contactPhone && (
+              <div className="flex items-start gap-3">
+                <Phone className="h-5 w-5 text-accent mt-0.5" />
+                <div>
+                  <p className="eyebrow mb-1">{t("contact.alt.phone")}</p>
+                  <a href={contactPhoneHref} className="link-underline text-sm">{contactPhone}</a>
                 </div>
               </div>
             )}
