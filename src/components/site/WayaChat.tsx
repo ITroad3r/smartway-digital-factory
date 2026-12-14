@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Minus, RotateCcw, ChevronLeft, Send, Check, Briefcase, Headset, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { normalizeWhatsAppNumber } from "@/lib/phone";
 
 const WAYA_AVATAR = "/images/waya-avatar.png";
 
 type Lang = "fr" | "en";
-
-const WHATSAPP_NUMBER = "212702074045";
 
 const SERVICES = [
   { value: "software_development",      fr: "Développement & Ingénierie logicielle",  en: "Software Development & Engineering" },
@@ -215,6 +215,8 @@ const WhatsAppIcon = ({ size = 28 }: { size?: number }) => (
 );
 
 export default function WayaChat() {
+  const { settings } = useSiteSettings();
+  const whatsappNumber = normalizeWhatsAppNumber(settings?.contact_phone);
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [lang, setLang] = useState<Lang>(() => {
@@ -353,11 +355,12 @@ export default function WayaChat() {
   };
 
   const supportWhatsAppHref = (() => {
+    if (!whatsappNumber) return null;
     const desc = state.support_desc.trim();
     const msg = lang === "fr"
       ? `Bonjour Smartway, j'ai besoin d'assistance. Voici mon problème : ${desc}`
       : `Hello Smartway, I need support. Here is my issue: ${desc}`;
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
   })();
 
 
@@ -731,20 +734,22 @@ export default function WayaChat() {
           <div className="flex flex-col gap-3">
             <BotBubble>{t("supportChoicePrompt")}</BotBubble>
             <div className="flex flex-col" style={{ gap: 8 }}>
-              <a
-                ref={focusRefFor(true) as any}
-                href={supportWhatsAppHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full text-left transition-colors focus:outline-none focus-visible:ring-2 flex items-center gap-2 text-white no-underline"
-                style={{
-                  minHeight: 42, padding: "10px 16px", borderRadius: 12,
-                  background: BRAND.whatsapp, border: `1px solid ${BRAND.whatsapp}`, fontSize: 14,
-                }}
-              >
-                <WhatsAppIcon size={18} />
-                <span>{t("supportOnWhatsapp")}</span>
-              </a>
+              {supportWhatsAppHref && (
+                <a
+                  ref={focusRefFor(true) as any}
+                  href={supportWhatsAppHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full text-left transition-colors focus:outline-none focus-visible:ring-2 flex items-center gap-2 text-white no-underline"
+                  style={{
+                    minHeight: 42, padding: "10px 16px", borderRadius: 12,
+                    background: BRAND.whatsapp, border: `1px solid ${BRAND.whatsapp}`, fontSize: 14,
+                  }}
+                >
+                  <WhatsAppIcon size={18} />
+                  <span>{t("supportOnWhatsapp")}</span>
+                </a>
+              )}
               <ChoiceButton onClick={() => setState((s) => ({ ...s, step: "support_contact" }))}>
                 {t("supportLeaveContact")}
               </ChoiceButton>
@@ -782,7 +787,9 @@ export default function WayaChat() {
   const whatsappDefaultMsg = lang === "fr"
     ? "Bonjour Smartway, je souhaite discuter avec votre équipe."
     : "Hello Smartway, I would like to speak with your team.";
-  const floatingWhatsAppHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappDefaultMsg)}`;
+  const floatingWhatsAppHref = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappDefaultMsg)}`
+    : null;
 
   return (
     <>
@@ -796,19 +803,21 @@ export default function WayaChat() {
             gap: 12,
           }}
         >
-          <a
-            href={floatingWhatsAppHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t("openWhatsapp")}
-            className="h-14 w-14 max-sm:h-[52px] max-sm:w-[52px] shrink-0 rounded-full shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#29ABE2]/40 flex items-center justify-center p-0"
-            style={{
-              background: BRAND.whatsapp,
-              boxShadow: "0 8px 24px rgba(27,42,74,0.25)",
-            }}
-          >
-            <WhatsAppIcon size={25} />
-          </a>
+          {floatingWhatsAppHref && (
+            <a
+              href={floatingWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("openWhatsapp")}
+              className="h-14 w-14 max-sm:h-[52px] max-sm:w-[52px] shrink-0 rounded-full shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#29ABE2]/40 flex items-center justify-center p-0"
+              style={{
+                background: BRAND.whatsapp,
+                boxShadow: "0 8px 24px rgba(27,42,74,0.25)",
+              }}
+            >
+              <WhatsAppIcon size={25} />
+            </a>
+          )}
           <button
             aria-label={t("open")}
             onClick={() => { setOpen(true); setMinimized(false); }}

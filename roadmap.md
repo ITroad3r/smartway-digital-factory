@@ -6,3 +6,4 @@
 - [x] Serve the existing Waya avatar from `public/images`.
 - [x] Support `SMARTWAYS_DIST` in blog prerendering.
 - [x] Add a safe Apache SPA fallback and verify the build and tests.
+- [x] Derive both Waya WhatsApp links from the back-office contact phone and verify missing/invalid handling.
